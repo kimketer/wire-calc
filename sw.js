@@ -3,9 +3,10 @@
    - 새 판: 열 때마다 백그라운드로 받아 저장소만 갱신한다(stale-while-revalidate). 그래서 새 판은 '다음에 열 때' 보인다.
    - 이 파일(sw.js) 자체가 바뀌면 브라우저가 새 서비스워커를 설치하고, 열려 있는 탭이 모두 닫힌 뒤(다음 실행) 켜진다. skipWaiting 을 쓰지 않는다.
    VERSION 을 올리면 낡은 저장소를 지운다. APK 파일은 크기가 커서 일부러 저장하지 않는다. */
-var VERSION = 'wire-calc-v1';
+var VERSION = 'wire-calc-v3';
 var SHELL = [
-  './', 'index.html', 'install.html', 'env.js', 'manifest.webmanifest',
+  './', 'index.html', 'install.html', 'guide.html', 'i18n.js', 'env.js', 'manifest.webmanifest',
+  'guide/calc-ko.png', 'guide/calc-zh.png', 'guide/calc-en.png', 'guide/share-ko.png', 'guide/share-zh.png', 'guide/share-en.png',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'qr/install-qr.svg', 'qr/wire-calc-install-qr.png'
 ];
