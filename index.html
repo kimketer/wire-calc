@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="theme-color" content="#e7f3fb">
+<meta name="application-name" content="전선계산기">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="전선계산기">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>전선 도체 계산기 · 电线导体计算器</title>
+<meta name="description" content="알루미늄·구리 전선 도체의 20℃ 저항 환산과 중량 단면적 계산. 한 번 열면 인터넷 없이도 됩니다. 铝/铜电线导体 20℃ 电阻换算与称重截面计算，打开一次后可离线使用。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* 첫 화면은 폰 설정과 상관없이 항상 밝게. 다크 모드 규칙을 두지 않고 color-scheme 도 light 로 못 박는다. */
+:root {
+  --bg: #f3f9fd;
+  --card: #ffffff;
+  --ink: #14232e;
+  --muted: #465967;
+  --line: #c7d6e1;
+  --al: #1677d2;          /* 밝은 하늘 파랑(채운 면): 흰 글자와 대비 4.5:1 이상 */
+  --al-ink: #0c5aa6;      /* 옅은 바탕 위 글자·테두리 버튼용 진한 쪽 */
+  --al-soft: #e8f3fc;
+  --al-edge: #a9cdea;
+  --al-page: #eef6fd;
+  --cu: #c2560c;          /* 밝은 구리·주황(채운 면): 흰 글자와 대비 4.5:1 이상 */
+  --cu-ink: #a24509;
+  --cu-soft: #fff0e2;
+  --cu-edge: #f0bf98;
+  --cu-page: #fff7f0;
+  --danger: #b3261e;
+  --accent: var(--al);
+  --accent-ink: var(--al-ink);
+  --accent-soft: var(--al-soft);
+  --accent-edge: var(--al-edge);
+  --page: var(--al-page);
+  --on-accent: #ffffff;
+  --font: Pretendard, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Microsoft YaHei", "PingFang SC", sans-serif;
+  color-scheme: only light;
+}
+body[data-mat="al"] { --accent: var(--al); --accent-ink: var(--al-ink); --accent-soft: var(--al-soft); --accent-edge: var(--al-edge); --page: var(--al-page); }
+body[data-mat="cu"] { --accent: var(--cu); --accent-ink: var(--cu-ink); --accent-soft: var(--cu-soft); --accent-edge: var(--cu-edge); --page: var(--cu-page); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+h1, h2 { margin: 0; }
+.zh { font-family: "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", sans-serif; font-size: 0.8em; font-weight: 400; color: var(--muted); }
+.ko { font-weight: 600; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.cross { flex: none; width: 56px; height: 56px; }
+h1 { font-size: 1.35rem; line-height: 1.2; }
+h1 .zh { display: block; margin-top: 2px; font-size: 0.85rem; }
+.topnav { margin-left: auto; flex: none; }
+.link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--accent-edge); background: #fff; color: var(--accent-ink); font-weight: 700; font-size: 0.95rem; text-decoration: none; white-space: nowrap; }
+.link .zh { color: inherit; margin-left: 4px; }
+
+.controls { display: flex; flex-direction: column; gap: 10px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(20,35,46,.06); }
+.seg button {
+  min-height: 52px; border: 0; border-radius: 9px; background: transparent; color: var(--ink);
+  font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; padding: 6px 8px; white-space: nowrap;
+}
+.seg button .zh { margin-left: 6px; color: inherit; opacity: 0.85; }
+#mat-al[aria-pressed="true"] { background: var(--al); color: #fff; }
+#mat-cu[aria-pressed="true"] { background: var(--cu); color: #fff; }
+.seg button[aria-pressed="false"] { color: var(--ink); }
+.bottombar { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+button.btn.ghost { align-self: center; min-height: 44px; border: 0; background: transparent; color: var(--accent-ink); font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; padding: 6px 12px; }
+button.btn.ghost .zh { opacity: 1; }
+button.btn {
+  min-height: 48px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--accent);
+  background: #fff; color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+button.btn.primary { background: var(--accent); color: var(--on-accent); }
+button.btn.fill { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button.btn .zh { color: inherit; opacity: 0.9; margin-left: 6px; }
+button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.note { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 0.95rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+.note[hidden], #copyBox[hidden], .res-row[hidden] { display: none; }
+.copyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.copyrow .btn { flex: 1 1 200px; }
+.copyreason { flex: 1 1 180px; font-size: 0.9rem; color: var(--danger); overflow-wrap: anywhere; }
+.copyreason.ok { color: #1c6b3a; }
+.copyrow .copyreason { flex: 1 1 100%; }
+.copyreason:empty { display: none; }
+.note button { min-height: 44px; padding: 6px 14px; border-radius: 8px; border: 1.5px solid var(--accent); background: #fff; color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; }
+#copyBox { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+#copyBox textarea { width: 100%; min-height: 150px; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; box-shadow: 0 2px 8px rgba(20,35,46,.06); }
+.card h2 { font-size: 1.2rem; line-height: 1.3; }
+.card h2 .zh { display: block; font-size: 0.85rem; }
+.hint { margin: 0; font-size: 0.92rem; color: var(--muted); }
+
+/* 결과가 카드 맨 위에 크게 */
+.results { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; border-radius: 14px; background: var(--accent-soft); border: 2px solid var(--accent-edge); }
+.res-main { display: flex; flex-direction: column; gap: 0; }
+.res-label { font-size: 0.95rem; color: var(--ink); }
+.big { font-size: 2.2rem; font-size: clamp(2.1rem, 11vw, 3rem); line-height: 1.15; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.big small { font-size: 0.42em; font-weight: 600; margin-left: 6px; color: var(--muted); }
+.res-row { display: flex; flex-direction: column; gap: 0; }
+.mid { font-size: 1.45rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mid small { font-size: 0.6em; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.sentence { font-size: 1.02rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.sentence:empty { display: none; }
+.sub-res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { display: flex; flex-direction: column; justify-content: flex-end; line-height: 1.25; flex: 1 1 auto; }
+.field label .ko { font-size: 1rem; }
+.field label .ko i { font-style: normal; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.field label .zh { font-size: 0.8rem; }
+.field input {
+  width: 100%; min-height: 48px; padding: 8px 12px; font: inherit; font-size: 16px;
+  color: var(--ink); background: #f7fbfe; border: 1.5px solid var(--line); border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.field input[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
+.err { margin: 0; font-size: 0.88rem; color: var(--danger); min-height: 0; overflow-wrap: anywhere; }
+.err:empty { display: none; }
+.msg { margin: 0; font-size: 0.88rem; color: var(--muted); overflow-wrap: anywhere; }
+
+details { border-top: 1px solid var(--line); padding-top: 4px; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.formula { margin: 0 0 4px; padding: 10px 12px; background: var(--page); border-radius: 10px; font-size: 0.95rem; overflow-wrap: anywhere; }
+.formula div + div { margin-top: 4px; }
+footer { font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.credit { font-size: 0.8rem; color: var(--muted); }
+.credit .zh { font-size: 1em; }
+@media (max-width: 440px) { .topnav .zh { display: none; } h1 { white-space: nowrap; } }
+@media (max-width: 380px) {
+  .cross { width: 48px; height: 48px; }
+  h1 { font-size: 1.2rem; }
+  .card { padding: 14px; }
+  .fields { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body data-mat="al">
+<div class="wrap">
+  <header>
+    <svg class="cross" id="cross" viewBox="0 0 100 100" role="img" aria-label="가는 선 여러 가닥이 모인 원형 도체 단면">
+      <circle cx="50" cy="50" r="47" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"></circle>
+      <g id="strands"></g>
+    </svg>
+    <h1>전선 도체 계산기<span class="zh">电线导体计算器</span></h1>
+    <a class="link topnav" href="install.html">설치·공유<span class="zh">安装·分享</span></a>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="재질 선택">
+      <button type="button" id="mat-al" aria-pressed="true"><span>알루미늄</span><span class="zh">铝</span></button>
+      <button type="button" id="mat-cu" aria-pressed="false"><span>구리</span><span class="zh">铜</span></button>
+    </div>
+  </div>
+
+  <div class="cards">
+    <section class="card" aria-labelledby="hA">
+      <h2 id="hA">도체 저항 환산<span class="zh">导体电阻换算 (20℃)</span></h2>
+      <div class="results" aria-live="polite">
+        <div class="res-main">
+          <span class="res-label"><span class="ko">계산 결과</span> <span class="zh">计算结果 E</span></span>
+          <span class="big" id="rA-E">—</span>
+        </div>
+        <div class="sub-res">
+          <div class="res-row"><span class="res-label"><span class="ko">계수</span> <span class="zh">系数 F</span></span><span class="mid" id="rA-F">—</span></div>
+          <div class="res-row"><span class="res-label"><span class="ko">편차</span> <span class="zh">偏差 H</span></span><span class="mid" id="rA-H">—</span></div>
+        </div>
+        <span class="sentence" id="rA-W"></span>
+      </div>
+      <div class="copyrow"><button type="button" class="btn fill" id="btnCopyA">결과 복사<span class="zh">复制结果</span></button><span class="copyreason" id="cr-A" aria-live="polite"></span></div>
+      <p class="hint">표준저항과 실측 저항은 엑셀처럼 같은 기준 단위로 넣으세요. 예: 실측 mΩ, 길이 m 이면 결과는 Ω/km</p>
+      <div class="fields">
+        <div class="field"><label for="a-model"><span class="ko">모델</span><span class="zh">型号</span></label><input id="a-model" type="text" autocomplete="off" maxlength="60"></div>
+        <div class="field"><label for="a-spec"><span class="ko">규격</span><span class="zh">规格</span></label><input id="a-spec" type="text" autocomplete="off" maxlength="60"></div>
+        <div class="field"><label for="a-T"><span class="ko">온도 <i>T (℃)</i></span><span class="zh">温度</span></label><input id="a-T" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-a-T"><p class="err" id="e-a-T"></p></div>
+        <div class="field"><label for="a-G"><span class="ko">길이 <i>G (m)</i></span><span class="zh">米数</span></label><input id="a-G" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-a-G"><p class="err" id="e-a-G"></p></div>
+        <div class="field"><label for="a-C"><span class="ko">표준저항 <i>C</i></span><span class="zh">标准电阻</span></label><input id="a-C" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-a-C"><p class="err" id="e-a-C"></p></div>
+        <div class="field"><label for="a-D"><span class="ko">실측 저항 <i>D</i></span><span class="zh">实测值</span></label><input id="a-D" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-a-D"><p class="err" id="e-a-D"></p></div>
+      </div>
+      <details>
+        <summary><span class="ko">계산식</span>&nbsp;<span class="zh">计算公式</span></summary>
+        <div class="formula" id="fA"></div>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="hB">
+      <h2 id="hB">중량으로 단면적 구하기<span class="zh">按重量求截面</span></h2>
+      <div class="results" aria-live="polite">
+        <div class="res-main">
+          <span class="res-label"><span class="ko">중량 환산 단면적</span> <span class="zh">称重截面 E</span></span>
+          <span class="big" id="rB-E">—</span>
+        </div>
+        <div class="res-row" id="rowBH"><span class="res-label"><span class="ko">비율</span> <span class="zh">比例 H</span></span><span class="mid" id="rB-H">—</span></div>
+        <span class="sentence" id="rB-W"></span>
+      </div>
+      <div class="copyrow"><button type="button" class="btn fill" id="btnCopyB">결과 복사<span class="zh">复制结果</span></button><span class="copyreason" id="cr-B" aria-live="polite"></span></div>
+      <p class="hint">시료의 길이와 무게로 단면적을 구하고, 표준 단면적과 비교합니다.</p>
+      <div class="fields">
+        <div class="field"><label for="b-B"><span class="ko">표준 단면적 <i>B (mm²)</i></span><span class="zh">标称截面</span></label><input id="b-B" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-b-B"><p class="err" id="e-b-B"></p></div>
+        <div class="field"><label for="b-C"><span class="ko">측정 길이 <i>C (mm)</i></span><span class="zh">测量长度</span></label><input id="b-C" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-b-C"><p class="err" id="e-b-C"></p></div>
+        <div class="field"><label for="b-D"><span class="ko">중량 <i>D (g)</i></span><span class="zh">重量</span></label><input id="b-D" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-b-D"><p class="err" id="e-b-D"></p></div>
+        <div class="field"><label for="b-G"><span class="ko">밀도 <i>G (g/cm³)</i></span><span class="zh">材料的密度</span></label><input id="b-G" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e-b-G"><p class="err" id="e-b-G"></p></div>
+      </div>
+      <details>
+        <summary><span class="ko">계산식</span>&nbsp;<span class="zh">计算公式</span></summary>
+        <div class="formula" id="fB"></div>
+      </details>
+    </section>
+  </div>
+  <div class="bottombar">
+    <button type="button" class="btn primary" id="btnCopyAll">두 계산 모두 복사<span class="zh">全部复制</span></button>
+    <p class="copyreason" id="cr-all" aria-live="polite"></p>
+    <button type="button" class="btn ghost" id="btnReset">처음 값으로<span class="zh">恢复初始值</span></button>
+    <p class="note" id="undoBar" role="status" hidden><span>이 재질의 입력값을 처음 값으로 되돌렸습니다.</span><button type="button" id="btnUndo">되돌리기</button></p>
+  </div>
+  <div id="copyBox" hidden>
+    <label for="copyText" class="msg">복사가 막혔습니다. 글이 선택되어 있습니다. 길게 눌러 복사하세요. 长按复制。</label>
+    <textarea id="copyText" readonly></textarea>
+  </div>
+  <footer><span>재질별 입력값은 이 기기에 저장됩니다. 합격, 불합격 판정은 하지 않습니다.</span><span class="credit">제작 김상은 · <span class="zh">制作 金想恩</span> · Kim Sangeun</span></footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 순수 계산 ---------- */
+  function parseNum(text) {
+    var s = (text == null ? '' : String(text)).trim().replace(/−/g, '-');
+    if (s === '') return { ok: false, value: null, error: '값을 입력하세요.' };
+    var plain = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
+    var thousands = /^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/;
+    var t = null;
+    if (plain.test(s)) t = s;
+    else if (thousands.test(s)) t = s.replace(/,/g, '');
+    else if (s.indexOf(',') >= 0 && /^[0-9.,+-]+$/.test(s)) {
+      return { ok: false, value: null, error: '쉼표가 소수점인지 천 단위인지 알 수 없습니다. 소수점은 점(.)으로 쓰세요. 예: 2.21' };
+    } else {
+      return { ok: false, value: null, error: '숫자만 입력하세요. 예: 2.21' };
+    }
+    var v = parseFloat(t);
+    if (!Number.isFinite(v)) return { ok: false, value: null, error: '너무 큰 값입니다.' };
+    return { ok: true, value: v, error: null };
+  }
+
+  var COEF = { al: { a: 248, b: 228 }, cu: { a: 254.5, b: 234.5 } };
+
+  function resistance(material, p) {
+    var k = COEF[material === 'cu' ? 'cu' : 'al'];
+    var T = p.T, C = p.C, D = p.D, G = p.G;
+    var den = k.b + T;
+    var F = (Number.isFinite(T) && den > 0) ? k.a / den : null;
+    var E = (F !== null && Number.isFinite(D) && Number.isFinite(G) && G > 0) ? F * D / G : null;
+    var H = (E !== null && Number.isFinite(C) && C !== 0) ? (E - C) / C : null;
+    if (E !== null && !Number.isFinite(E)) { E = null; H = null; }
+    if (H !== null && !Number.isFinite(H)) H = null;
+    return { F: F, E: E, H: H };
+  }
+
+  function section(p) {
+    var B = p.B, C = p.C, D = p.D, G = p.G;
+    var E = (Number.isFinite(C) && Number.isFinite(D) && Number.isFinite(G) && C > 0 && G > 0) ? D * 1000 / (C * G) : null;
+    if (E !== null && !Number.isFinite(E)) E = null;
+    var H = (E !== null && Number.isFinite(B) && B > 0) ? E / B : null;
+    if (H !== null && !Number.isFinite(H)) H = null;
+    return { E: E, H: H };
+  }
+
+  window.wireCalc = { resistance: resistance, section: section, parseNum: parseNum };
+
+  /* ---------- 상태 ---------- */
+  var DEFAULTS = {
+    al: { model: '', spec: '', T: '20', C: '2.21', D: '2.22', G: '1', B: '', sC: '743', sD: '211.8', sG: '2.703' },
+    cu: { model: '', spec: '', T: '20', C: '2.21', D: '2.22', G: '1', B: '', sC: '1000', sD: '1330', sG: '8.89' }
+  };
+  var KEYS = ['model', 'spec', 'T', 'C', 'D', 'G', 'B', 'sC', 'sD', 'sG'];
+  var IDS = { model: 'a-model', spec: 'a-spec', T: 'a-T', C: 'a-C', D: 'a-D', G: 'a-G', B: 'b-B', sC: 'b-C', sD: 'b-D', sG: 'b-G' };
+  var NAMES = { al: ['알루미늄', '铝'], cu: ['구리', '铜'] };
+  var STORE = 'wire-calc-v1';
+
+  function clone(o) { var r = {}; KEYS.forEach(function (k) { r[k] = o[k]; }); return r; }
+  var state = { mat: 'al', vals: { al: clone(DEFAULTS.al), cu: clone(DEFAULTS.cu) } };
+  var snapshot = null;
+
+  /* APK 안에서는 앱이 직접 저장·복사한다(window.WireNative). 브라우저에서는 localStorage 를 그대로 쓴다. */
+  var NATIVE = window.WireNative || null;
+  function readStore() {
+    try { if (NATIVE && NATIVE.load) { var n = NATIVE.load(STORE); if (n) return n; } } catch (e) { /* 아래로 */ }
+    return window.localStorage.getItem(STORE);
+  }
+  function load() {
+    try {
+      var raw = readStore();
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && (d.mat === 'al' || d.mat === 'cu')) state.mat = d.mat;
+      ['al', 'cu'].forEach(function (m) {
+        if (d && d.vals && d.vals[m]) KEYS.forEach(function (k) {
+          if (typeof d.vals[m][k] === 'string') state.vals[m][k] = d.vals[m][k].slice(0, 60);
+        });
+      });
+    } catch (e) { /* 저장소 없이도 동작 */ }
+  }
+  function save() {
+    var json = JSON.stringify(state);
+    try { if (NATIVE && NATIVE.save) NATIVE.save(STORE, json); } catch (e) { /* 아래 localStorage 도 시도 */ }
+    try { window.localStorage.setItem(STORE, json); } catch (e) { /* 무시 */ }
+  }
+
+  /* ---------- 표시 ---------- */
+  function $(id) { return document.getElementById(id); }
+  function fix(v, n) {
+    var s = v.toFixed(n);
+    if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
+    return s;
+  }
+  function pct(h, signed) {
+    var s = fix(h * 100, 2);
+    return (signed && h > 0 && s !== '0.00' ? '+' : '') + s + '%';
+  }
+  function words(h, what) {
+    var a = Math.abs(h * 100);
+    var s = fix(a, 2);
+    if (s === '0.00') return what + '과 같음 (소수 둘째 자리 기준)';
+    return what + '보다 ' + s + '% ' + (h > 0 ? '높음' : '낮음');
+  }
+  function setErr(id, msg) {
+    $('e-' + id).textContent = msg || '';
+    $(id).setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+
+  function num(v, opts) {
+    var r = parseNum(v);
+    if (!r.ok) return { n: null, err: r.error };
+    if (opts.min0 && r.value < 0) return { n: null, err: '음수는 쓸 수 없습니다.' };
+    if (opts.pos && r.value <= 0) return { n: null, err: opts.posMsg || '0보다 커야 합니다.' };
+    return { n: r.value, err: null };
+  }
+  function str(x) { return x == null ? '' : String(x); }
+
+  function checkRes(m, v) {
+    var k = COEF[m];
+    var T = num(v.T, {}), C = num(v.C, { min0: true }), D = num(v.D, { min0: true }), G = num(v.G, { pos: true, posMsg: '길이는 0보다 커야 합니다.' });
+    if (T.n !== null && k.b + T.n <= 0) {
+      T.err = '온도가 ' + (-k.b) + '℃ 이하이면 계수의 분모(' + k.b + '+T)가 0 이하가 되어 계산할 수 없습니다.'; T.n = null;
+    }
+    if (C.n === 0) C.err = '표준저항이 0이면 편차를 계산할 수 없습니다.';
+    var r = resistance(m, { T: T.n, C: C.n, D: D.n, G: G.n });
+    var errs = { T: T.err, C: C.err, D: D.err, G: G.err };
+    var first = null, lbl = { T: '온도', C: '표준저항', D: '실측 저항', G: '길이' };
+    ['T', 'C', 'D', 'G'].forEach(function (x) { if (!first && errs[x]) first = lbl[x] + ': ' + errs[x]; });
+    return { errs: errs, r: r, nums: { T: T.n, C: C.n, D: D.n, G: G.n }, first: first };
+  }
+
+  function checkSec(v) {
+    var bTxt = str(v.B).trim(), B, msg = '';
+    if (bTxt === '') { B = { n: null, err: null }; msg = '표준 단면적을 넣으면 나옵니다'; }
+    else {
+      B = num(bTxt, { min0: true });
+      if (B.n === 0) { B.n = null; msg = '표준 단면적을 넣으면 나옵니다'; }
+    }
+    var C = num(v.C, { pos: true, posMsg: '측정 길이는 0보다 커야 합니다.' });
+    var D = num(v.D, { min0: true });
+    var G = num(v.G, { pos: true, posMsg: '밀도는 0보다 커야 합니다.' });
+    var r = section({ B: B.n, C: C.n, D: D.n, G: G.n });
+    var errs = { B: B.err, C: C.err, D: D.err, G: G.err };
+    var first = null, lbl = { B: '표준 단면적', C: '측정 길이', D: '중량', G: '밀도' };
+    ['B', 'C', 'D', 'G'].forEach(function (x) { if (!first && errs[x]) first = lbl[x] + ': ' + errs[x]; });
+    return { errs: errs, r: r, msg: msg, nums: { B: B.n, C: C.n, D: D.n, G: G.n }, first: first };
+  }
+
+  function computeAll() {
+    var m = state.mat, v = state.vals[m];
+    return { m: m, v: v, A: checkRes(m, v), B: checkSec({ B: v.B, C: v.sC, D: v.sD, G: v.sG }) };
+  }
+
+  /* 복사 글: 순수 글자, 한 줄에 한 항목. 계산이 안 되면 text 없이 error 만 돌려준다. */
+  function copyText(kind, material, inputs) {
+    var m = material === 'cu' ? 'cu' : 'al', n = NAMES[m], inp = inputs || {}, L = [], c;
+    if (kind === 'resistance') {
+      c = checkRes(m, inp);
+      if (c.first) return { ok: false, text: null, error: c.first };
+      if (c.r.E === null || c.r.H === null) return { ok: false, text: null, error: '계산할 수 없습니다. 입력값을 확인하세요.' };
+      L.push('[' + n[0] + ' 도체 저항 환산 / ' + n[1] + '导体电阻换算]');
+      if (str(inp.model).trim()) L.push('모델 型号: ' + str(inp.model).trim());
+      if (str(inp.spec).trim()) L.push('규격 规格: ' + str(inp.spec).trim());
+      L.push('온도 温度: ' + c.nums.T + ' ℃');
+      L.push('표준 저항 标准电阻: ' + c.nums.C);
+      L.push('실측 저항 实测值: ' + c.nums.D);
+      L.push('길이 米数: ' + c.nums.G + ' m');
+      L.push('온도 계수 系数: ' + fix(c.r.F, 5));
+      L.push('계산 결과 计算结果: ' + fix(c.r.E, 4));
+      L.push('편차 偏差: ' + pct(c.r.H, true));
+      return { ok: true, text: L.join('\n'), error: null };
+    }
+    if (kind === 'section') {
+      c = checkSec(inp);
+      if (c.first) return { ok: false, text: null, error: c.first };
+      if (c.r.E === null) return { ok: false, text: null, error: '계산할 수 없습니다. 입력값을 확인하세요.' };
+      L.push('[' + n[0] + ' 중량 단면적 / ' + n[1] + '按重量求截面]');
+      if (c.nums.B !== null) L.push('표준 단면적 标称截面: ' + c.nums.B + ' mm²');
+      L.push('측정 길이 测量长度: ' + c.nums.C + ' mm');
+      L.push('중량 重量: ' + c.nums.D + ' g');
+      L.push('밀도 材料的密度: ' + c.nums.G + ' g/cm³');
+      L.push('중량 환산 단면적 称重截面: ' + fix(c.r.E, 2) + ' mm²');
+      if (c.r.H !== null) L.push('비율 比例: ' + pct(c.r.H, false));
+      return { ok: true, text: L.join('\n'), error: null };
+    }
+    return { ok: false, text: null, error: '알 수 없는 종류입니다.' };
+  }
+  window.wireCalc.copyText = copyText;
+
+  function render() {
+    var o = computeAll(), m = o.m, A = o.A, B = o.B;
+    ['T', 'C', 'D', 'G'].forEach(function (x) { setErr('a-' + x, A.errs[x]); });
+    ['B', 'C', 'D', 'G'].forEach(function (x) { setErr('b-' + x, B.errs[x]); });
+    $('rA-F').textContent = A.r.F === null ? '—' : fix(A.r.F, 5);
+    $('rA-E').innerHTML = A.r.E === null ? '—' : fix(A.r.E, 4) + '<small>20℃ 환산</small>';
+    $('rA-H').textContent = A.r.H === null ? '—' : pct(A.r.H, true);
+    $('rA-W').textContent = A.r.H === null ? '' : words(A.r.H, '표준');
+    $('rB-E').innerHTML = B.r.E === null ? '—' : fix(B.r.E, 2) + '<small>mm²</small>';
+    $('rB-H').textContent = B.r.H === null ? '—' : pct(B.r.H, false);
+    $('rB-W').textContent = B.r.H !== null ? words(B.r.H - 1, '표준 단면적') : (B.errs.B ? '' : B.msg);
+    $('rowBH').hidden = (B.r.H === null);   /* 표준 단면적이 비면 비율 줄을 접고 안내 한 줄만 */
+    var k = COEF[m];
+    $('fA').innerHTML =
+      '<div>계수 F = ' + k.a + ' ÷ (' + k.b + ' + T)</div>' +
+      '<div>계산 결과 E = F × D ÷ G</div>' +
+      '<div>편차 H = (E − C) ÷ C</div>';
+    $('fB').innerHTML =
+      '<div>중량 환산 단면적 E = D × 1000 ÷ (C × G)  [mm²]</div>' +
+      '<div>비율 H = E ÷ B</div>';
+    return o;
+  }
+
+  function syncInputs() {
+    var v = state.vals[state.mat];
+    KEYS.forEach(function (k) { $(IDS[k]).value = v[k]; });
+  }
+  function syncMat() {
+    document.body.setAttribute('data-mat', state.mat);
+    $('mat-al').setAttribute('aria-pressed', state.mat === 'al' ? 'true' : 'false');
+    $('mat-cu').setAttribute('aria-pressed', state.mat === 'cu' ? 'true' : 'false');
+  }
+
+  /* ---------- 단면 그림 ---------- */
+  (function drawStrands() {
+    var g = $('strands'), s = 17.5, html = '';
+    for (var q = -3; q <= 3; q++) for (var r = -3; r <= 3; r++) {
+      var x = s * (q + r / 2), y = s * (r * Math.sqrt(3) / 2);
+      if (Math.sqrt(x * x + y * y) <= 2 * s + 0.5) {
+        var cx = (50 + x).toFixed(2), cy = (50 + y).toFixed(2);
+        html += '<circle cx="' + cx + '" cy="' + cy + '" r="7.8" fill="var(--accent)" stroke="var(--card)" stroke-width="1"></circle>' +
+                '<circle cx="' + (50 + x - 2.4).toFixed(2) + '" cy="' + (50 + y - 2.6).toFixed(2) + '" r="2.2" fill="#fff" opacity="0.4"></circle>';
+      }
+    }
+    g.innerHTML = html;
+  })();
+
+  /* ---------- 이벤트 ---------- */
+  function hideUndo() { snapshot = null; $('undoBar').hidden = true; }
+  var timers = {};
+  function setReason(id, msg, ok) {
+    var e = $('cr-' + id);
+    e.textContent = msg || '';
+    e.className = 'copyreason' + (ok ? ' ok' : '');
+  }
+  function hideCopy() {
+    ['A', 'B', 'all'].forEach(function (id) { setReason(id, ''); });
+    $('copyBox').hidden = true;
+  }
+  KEYS.forEach(function (k) {
+    $(IDS[k]).addEventListener('input', function (e) {
+      state.vals[state.mat][k] = e.target.value;
+      hideUndo(); hideCopy();
+      save(); render();
+    });
+  });
+
+  function pick(m) {
+    if (state.mat === m) return;
+    state.mat = m; hideUndo(); hideCopy();
+    syncMat(); syncInputs(); save(); render();
+  }
+  $('mat-al').addEventListener('click', function () { pick('al'); });
+  $('mat-cu').addEventListener('click', function () { pick('cu'); });
+
+  $('btnReset').addEventListener('click', function () {
+    snapshot = { mat: state.mat, vals: clone(state.vals[state.mat]) };
+    state.vals[state.mat] = clone(DEFAULTS[state.mat]);
+    hideCopy(); syncInputs(); save(); render();
+    $('undoBar').hidden = false;
+  });
+  $('btnUndo').addEventListener('click', function () {
+    if (!snapshot) return;
+    state.mat = snapshot.mat;
+    state.vals[snapshot.mat] = snapshot.vals;
+    hideUndo(); syncMat(); syncInputs(); save(); render();
+  });
+
+  function showBox(text, afterEl) {
+    var box = $('copyBox'), ta = $('copyText');
+    ta.value = text;
+    afterEl.parentNode.insertBefore(box, afterEl.nextSibling);
+    box.hidden = false;
+    ta.focus(); ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) { /* 무시 */ }
+  }
+  function viaExec(text) {
+    var ta = document.createElement('textarea'), ok = false;
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    try { ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand('copy') === true; } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  /* 1) navigator.clipboard 2) 숨은 textarea + execCommand 3) 선택된 글상자 */
+  function writeText(text, onOk, onFail) {
+    function second() { if (viaExec(text)) onOk(); else onFail(); }
+    try { if (NATIVE && NATIVE.copy && NATIVE.copy(text) === true) { onOk(); return; } } catch (e) { /* 아래로 */ }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(onOk, second);
+        return;
+      }
+    } catch (e) { /* 아래로 */ }
+    second();
+  }
+
+  var LABEL = '결과 복사<span class="zh">复制结果</span>', LABEL_ALL = '모두 복사<span class="zh">全部复制</span>';
+  function copyFlow(id, btn, html, build) {
+    hideCopy();
+    var r = build();
+    if (!r.ok) { setReason(id, r.error, false); return; }
+    var anchor = id === 'all' ? $('cr-all') : btn.parentNode;
+    writeText(r.text, function () {
+      btn.innerHTML = '복사됨<span class="zh">已复制</span>';
+      setReason(id, '복사했습니다. 붙여넣기 하세요.', true);
+      clearTimeout(timers[id]);
+      timers[id] = setTimeout(function () { btn.innerHTML = html; setReason(id, ''); }, 2000);
+    }, function () {
+      setReason(id, '자동 복사가 막혔습니다. 아래 글을 길게 눌러 복사하세요.', false);
+      showBox(r.text, anchor);
+    });
+  }
+  function cur() { var m = state.mat, v = state.vals[m]; return { m: m, v: v, sec: { B: v.B, C: v.sC, D: v.sD, G: v.sG } }; }
+  $('btnCopyA').addEventListener('click', function () {
+    copyFlow('A', this, LABEL, function () { var c = cur(); return copyText('resistance', c.m, c.v); });
+  });
+  $('btnCopyB').addEventListener('click', function () {
+    copyFlow('B', this, LABEL, function () { var c = cur(); return copyText('section', c.m, c.sec); });
+  });
+  $('btnCopyAll').addEventListener('click', function () {
+    copyFlow('all', this, LABEL_ALL, function () {
+      var c = cur(), a = copyText('resistance', c.m, c.v), b = copyText('section', c.m, c.sec);
+      if (!a.ok) return { ok: false, error: '도체 저항 환산 - ' + a.error };
+      if (!b.ok) return { ok: false, error: '중량 단면적 - ' + b.error };
+      return { ok: true, text: a.text + '\n\n' + b.text };
+    });
+  });
+
+  load();
+  syncMat(); syncInputs(); render();
+
+  /* 서비스워커: 첫 방문 뒤 오프라인 동작. 새 판은 백그라운드로 받아 두었다가 다음에 열 때 반영된다. APK(file:)에서는 쓰지 않는다. */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* 설치 실패해도 계산은 된다 */ }); });
+  }
+})();
+</script>
+</body>
+</html>

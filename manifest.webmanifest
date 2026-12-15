@@ -1,0 +1,19 @@
+{
+  "name": "전선 도체 계산기 · 电线导体计算器",
+  "short_name": "전선계산기",
+  "description": "알루미늄·구리 전선 도체 저항 환산과 중량 단면적 계산. 한 번 열면 인터넷 없이도 됩니다.",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f9fd",
+  "theme_color": "#e7f3fb",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
