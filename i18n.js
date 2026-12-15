@@ -19,7 +19,11 @@
   D('nav.install', '설치·공유', '安装·分享', 'Install & Share');
   D('nav.guide', '사용 설명서', '使用说明', 'User guide');
   D('nav.calc', '계산기', '计算器', 'Calculator');
-  D('credit', '제작 김상은', '制作 金想恩', 'Made by Kim Sangeun');
+  D('fs.label', '글자 크기', '字号', 'Text size');
+  D('fs.normal', '보통', '标准', 'Normal');
+  D('fs.large', '크게', '大', 'Large');
+  D('fs.xlarge', '아주 크게', '特大', 'Extra large');
+  D('credit', '김상은 金想恩', '김상은 金想恩', '김상은 金想恩');
 
   /* ================= 계산기 ================= */
   D('mat.group', '재질 선택', '选择材质', 'Material');

@@ -19,8 +19,8 @@
 :root { --bg:#f3f9fd; --card:#fff; --ink:#14232e; --muted:#465967; --line:#c7d6e1; --al:#1677d2; --al-ink:#0c5aa6; --al-soft:#e8f3fc; --al-edge:#a9cdea; --warn:#7a4300; --warn-bg:#fff4dc; --warn-edge:#e8b24d; --ok:#1c6b3a; --danger:#b3261e;
   --font: Pretendard,"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Microsoft YaHei","PingFang SC",sans-serif; color-scheme: only light; }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin:0; background: #eef6fd; color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.55; }
+html { -webkit-text-size-adjust: 100%; font-size: 16px; }
+body { margin:0; background: #eef6fd; color:var(--ink); font-family:var(--font); font-size:1rem; line-height:1.55; }
 .wrap { max-width: 720px; margin: 0 auto; padding: 14px 16px 28px; display:flex; flex-direction:column; gap:14px; }
 h1,h2,h3 { margin:0; }
 h1 { font-size:1.3rem; line-height:1.25; }
@@ -51,7 +51,7 @@ ol.steps li::before { content:counter(s); width:34px; height:34px; border-radius
 .meta code { font-family:ui-monospace,Consolas,monospace; font-size:.86em; word-break:break-all; }
 .qrbox { display:flex; flex-direction:column; align-items:center; gap:10px; }
 .qrbox img { width:min(260px,70vw); height:auto; border:2px solid var(--al-edge); border-radius:12px; background:#fff; image-rendering:pixelated; }
-.url { width:100%; min-height:48px; padding:8px 12px; border:1.5px solid var(--line); border-radius:10px; background:#f7fbfe; color:var(--ink); font:inherit; font-size:16px; }
+.url { width:100%; min-height:48px; padding:8px 12px; border:1.5px solid var(--line); border-radius:10px; background:#f7fbfe; color:var(--ink); font:inherit; font-size:1rem; }
 .msg { margin:0; font-size:.92rem; color:var(--ok); }
 .msg:empty { display:none; }
 .msg.err { color:var(--danger); }
@@ -63,7 +63,7 @@ details .inner { display:flex; flex-direction:column; gap:12px; padding:4px 0 8p
 .env + .env { border-top:1px dashed var(--line); padding-top:10px; }
 .cmp { font-size:.9rem; color:var(--muted); }
 .cmp li { margin:3px 0; }
-.small { font-size:.88rem; color:var(--muted); }
+.small { font-size:.88rem; color:var(--muted); overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
 a { color:var(--al-ink); }
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid var(--al); outline-offset:2px; }
 [hidden] { display:none !important; }
@@ -160,6 +160,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 </div>
 
 <script src="i18n.js"></script>
+<script src="ui.js"></script>
 <script src="env.js"></script>
 <script>
 (function () {
